@@ -2,7 +2,8 @@ pipeline {
     agent any
 
     environment {
-        AWS_REGION = 'us-east-1'
+        AWS_REGION = "us-east-1"
+        ECR_REPO = "154426737549.dkr.ecr.us-east-1.amazonaws.com/wedding-repository"
     }
 
     stages {
@@ -15,7 +16,21 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t wedding-website .'
+                sh '''
+                docker build -t wedding-website .
+                '''
+            }
+        }
+
+        stage('Push Image to ECR') {
+            steps {
+                sh '''
+                aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REPO
+
+                docker tag wedding-website:latest $ECR_REPO:latest
+
+                docker push $ECR_REPO:latest
+                '''
             }
         }
 
