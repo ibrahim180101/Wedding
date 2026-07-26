@@ -3,17 +3,17 @@ variable "aws_region" {
 }
 
 variable "ecr_repository_name" {
-  default = "frontend-repo"
+  default = "wedding-repository"
 }
 
 variable "ecs_cluster_name" {
-  default = "frontend-cluster"
+  default = "wedding-cluster"
 }
 
 variable "ecs_service_name" {
-  default = "frontend-service"
+  default = "wedding-service"
 }
 
 variable "task_family" {
-  default = "frontend-task"
+  default = "wedding-task"
 }
