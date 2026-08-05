@@ -22,18 +22,6 @@ pipeline {
             }
         }
 
-        stage('Push Image to ECR') {
-            steps {
-                sh '''
-                aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REPO
-
-                docker tag wedding-website:latest $ECR_REPO:latest
-
-                docker push $ECR_REPO:latest
-                '''
-            }
-        }
-
         stage('Terraform Init') {
             steps {
                 dir('terraform') {
@@ -57,6 +45,31 @@ pipeline {
                 }
             }
         }
+
+        stage('Push Image to ECR') {
+            steps {
+                sh '''
+                aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REPO
+
+                docker tag wedding-website:latest $ECR_REPO:latest
+
+                docker push $ECR_REPO:latest
+                '''
+            }
+        }
+
+        stage('Update ECS Service') {
+            steps {
+                sh '''
+                aws ecs update-service \
+                  --cluster wedding-cluster \
+                  --service wedding-service \
+                  --force-new-deployment \
+                  --region $AWS_REGION
+                '''
+            }
+        }
+
     }
 
     post {
